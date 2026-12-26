@@ -63,9 +63,9 @@ Merge data must not be able to inject markdown syntax (links, images, emphasis) 
 
 ## Platform constraints
 
-EmailEngine ships as a single-file binary built with `@yao-pkg/pkg`. That binary snapshots a CommonJS module graph and cannot load ES modules, and EmailEngine supports Node 20 and later. Two rules follow:
+EmailEngine ships as a single-file binary built with `@yao-pkg/pkg`. That binary snapshots a CommonJS module graph and cannot load ES modules. EmailEngine itself needs Node 22.19, this package keeps a lower minimum of its own. Two rules:
 
-- **Node.js 20 is the minimum.** Runtime code, tests and tooling must work on Node 20, 22 and 24 (`engines.node` is `>=20.0.0`; CI runs all three).
+- **Node.js 20 is the minimum.** Runtime code, tests and tooling must work on Node 20, 22, 24 and later (`engines.node` is `>=20.0.0`; CI runs 20, 22, 24 and latest).
 - **Everything that reaches runtime must be genuinely CommonJS.** `require()` of this package and of every dependency it pulls in must work with `--no-experimental-require-module`: Node 22+ (and 20.19) load ESM through `require()` by default, which would hide an ESM-only dependency until the pkg binary fails. A CJS wrapper around a dynamic `import()` does not count. Never add or upgrade to an ESM-only dependency; pin the last CommonJS major in `.ncurc.cjs` (`reject` or `target`) with a comment giving the reason. `.ncurc.cjs` holds `marked` to the 15.x line because 16.x is ESM-only; `npm run update` honors that.
 
 Keep the dual build: never drop the CommonJS output or make the CommonJS entry depend on ES module code (a wrapper around `import()` does not count).
